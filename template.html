@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光圣诞 · 把回忆藏进一树星光</title>
+<style>
+  :root{
+    --gold:#d9bd86;
+    --gold-d:#a98a52;
+    --cream:#f2e8d5;
+    --ink:#040405;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--cream);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased;user-select:none}
+  canvas#stage{position:fixed;inset:0;display:block}
+
+  /* ---------------- 顶栏 ---------------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;
+    justify-content:space-between;padding:22px 30px;pointer-events:none}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand .mark{color:var(--gold);font-size:13px;filter:drop-shadow(0 0 7px rgba(217,189,134,.85))}
+  .brand-name{font-family:"Songti SC","STSong","SimSun",serif;font-size:12.5px;letter-spacing:.28em;color:#f0e6d1}
+  .brand-sub{font-size:6.5px;letter-spacing:.4em;color:rgba(217,189,134,.38);margin-top:3px}
+
+  .top-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:auto}
+  .hud{display:flex;gap:12px;font-size:8.5px;letter-spacing:.1em;color:rgba(233,225,208,.3);
+    font-family:"SF Mono",Consolas,monospace}
+  .hud b{color:rgba(233,225,208,.58);font-weight:400}
+  .scene-row{display:flex;align-items:center;gap:10px}
+  .scene{font-size:9px;letter-spacing:.14em;color:rgba(233,225,208,.34);cursor:pointer;transition:.25s;
+    background:none;border:0;font-family:inherit;padding:2px 0}
+  .scene:hover{color:rgba(233,225,208,.72)}
+  .scene.on{color:var(--gold)}
+  .tbtn{font-family:inherit;font-size:9.5px;letter-spacing:.12em;cursor:pointer;color:rgba(233,225,208,.55);
+    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);
+    padding:5px 11px;border-radius:999px;transition:.26s}
+  .tbtn:hover{color:#f2e6cc;border-color:rgba(217,189,134,.5)}
+  .tbtn.gold{color:#2a2109;background:linear-gradient(180deg,#e9d5a9,#c8a76b);
+    border-color:#e3ca96;box-shadow:0 0 18px rgba(217,189,134,.28)}
+  .tbtn.gold:hover{color:#241c06;box-shadow:0 0 26px rgba(217,189,134,.45)}
+
+  /* ---------------- 左侧文案 ---------------- */
+  .hero{position:fixed;left:5.6vw;top:29vh;width:min(340px,42vw);z-index:15}
+  .eyebrow{font-size:7.5px;letter-spacing:.42em;color:rgba(217,189,134,.5);margin-bottom:22px}
+  .hero h1{font-family:"Songti SC","STSong","SimSun",serif;font-weight:400;
+    font-size:clamp(23px,2.72vw,37px);line-height:1.72;letter-spacing:.13em;color:#f3ebda;
+    text-shadow:0 0 30px rgba(255,238,200,.14)}
+  .desc{margin-top:22px;font-size:10.5px;line-height:2.1;letter-spacing:.1em;color:rgba(233,225,208,.4)}
+  .cta{margin-top:24px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    padding:8px 17px;border-radius:999px;font-size:11px;letter-spacing:.15em;
+    color:#efdfba;background:rgba(217,189,134,.055);border:1px solid rgba(217,189,134,.4);
+    transition:.32s ease;backdrop-filter:blur(4px);font-family:inherit}
+  .cta:hover{background:rgba(217,189,134,.14);border-color:rgba(217,189,134,.78);
+    box-shadow:0 0 26px rgba(217,189,134,.2);color:#fff6e2}
+  .cta span{font-size:12px;line-height:1}
+  .meta{margin-top:13px;font-size:9px;letter-spacing:.1em;color:rgba(233,225,208,.26);line-height:1.9}
+  .thumbs{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap;max-width:290px}
+  .thumbs i{width:25px;height:25px;border-radius:50%;display:block;
+    border:1px solid rgba(217,189,134,.5);background-size:cover;background-position:center;
+    box-shadow:0 0 12px rgba(217,189,134,.25),0 0 12px rgba(217,189,134,.18) inset}
+  .footnote{position:fixed;left:5.6vw;bottom:22px;z-index:15;font-size:7px;letter-spacing:.32em;
+    color:rgba(233,225,208,.2)}
+
+  /* ---------------- 底部模式 ---------------- */
+  .modes{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:18;text-align:center}
+  .modes-cap{font-size:7px;letter-spacing:.42em;color:rgba(217,189,134,.4);margin-bottom:7px}
+  .modes-sub{font-size:10.5px;letter-spacing:.22em;color:rgba(233,225,208,.48);margin-bottom:14px}
+  .mode-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .mode{cursor:pointer;padding:8px 16px;border-radius:999px;font-size:10.5px;letter-spacing:.14em;
+    color:rgba(233,225,208,.48);background:rgba(255,255,255,.026);
+    border:1px solid rgba(255,255,255,.085);transition:.28s ease;font-family:inherit;
+    display:inline-flex;align-items:center;gap:6px}
+  .mode i{font-size:9px;opacity:.75;font-style:normal}
+  .mode:hover{color:#f0e6cf;border-color:rgba(217,189,134,.45)}
+  .mode.active{color:#2a2109;background:linear-gradient(180deg,#e8d3a6,#c9a86c);
+    border-color:#e2c894;box-shadow:0 0 22px rgba(217,189,134,.32)}
+
+  /* ---------------- 右侧面板 ---------------- */
+  .panel{position:fixed;right:24px;top:74px;width:203px;z-index:16;
+    background:linear-gradient(180deg,rgba(11,12,16,.86),rgba(7,8,11,.74));
+    border:1px solid rgba(217,189,134,.13);border-radius:9px;padding:11px 12px 13px;
+    backdrop-filter:blur(10px);font-size:9.5px}
+  .panel-tabs{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;
+    margin-bottom:11px;border-bottom:1px solid rgba(217,189,134,.1)}
+  .panel-tabs b{color:#e2c894;font-weight:400;letter-spacing:.18em;font-size:9.5px}
+  .panel-tabs em{font-style:normal;font-size:8.5px;letter-spacing:.1em;color:rgba(233,225,208,.32)}
+  .row{margin-bottom:10px}
+  .row label{display:flex;justify-content:space-between;color:rgba(233,225,208,.4);
+    letter-spacing:.1em;margin-bottom:6px;font-size:9px}
+  .row label b{color:rgba(217,189,134,.75);font-weight:400;font-family:"SF Mono",Consolas,monospace}
+  input[type=range]{-webkit-appearance:none;width:100%;height:2px;border-radius:2px;
+    background:rgba(255,255,255,.12);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:8px;border-radius:50%;
+    background:#e7d0a0;box-shadow:0 0 8px rgba(217,189,134,.85);cursor:pointer}
+  .switches{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px;margin-top:11px;
+    padding-top:11px;border-top:1px solid rgba(217,189,134,.1)}
+  .sw{display:flex;align-items:center;gap:6px;color:rgba(233,225,208,.36);cursor:pointer;
+    letter-spacing:.06em;font-size:9px}
+  .sw i{width:7px;height:7px;border-radius:2px;border:1px solid rgba(217,189,134,.38);transition:.25s}
+  .sw.on{color:rgba(233,225,208,.74)}
+  .sw.on i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 8px rgba(217,189,134,.8)}
+  .panel-foot{margin-top:11px;padding-top:9px;border-top:1px solid rgba(217,189,134,.1);
+    font-size:8px;letter-spacing:.1em;color:rgba(233,225,208,.24)}
+
+  /* ---------------- 摄像头 ---------------- */
+  .cam{position:fixed;right:24px;bottom:24px;width:246px;height:158px;z-index:19;
+    border-radius:6px;overflow:hidden;border:1px solid rgba(217,189,134,.3);
+    background:#07080b;box-shadow:0 14px 44px rgba(0,0,0,.65);
+    opacity:0;transform:translateY(8px);pointer-events:none;transition:.5s ease}
+  .cam.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+  .cam.on:hover{border-color:rgba(217,189,134,.6)}
+  .cam.paused{opacity:.55;filter:grayscale(.55)}
+  .cam.paused::after{content:'手势已暂停 · 点一下恢复';position:absolute;inset:0;z-index:2;
+    display:flex;align-items:center;justify-content:center;padding:0 12px;text-align:center;
+    font-size:9px;letter-spacing:.14em;color:#f4e3bb;background:rgba(0,0,0,.45)}
+  .cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    transform:scaleX(-1)}
+  .cam-tag{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:8.5px;
+    letter-spacing:.1em;color:rgba(233,225,208,.62);background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+  .cam.off video,.cam.off canvas{opacity:0}
+  .cam-hint{position:fixed;right:26px;bottom:188px;z-index:19;font-size:8px;letter-spacing:.12em;
+    color:rgba(233,225,208,.24);text-align:right}
+
+  /* ---------------- 手势说明 ---------------- */
+  .help{position:fixed;right:24px;top:74px;width:236px;z-index:30;padding:14px 15px;
+    background:rgba(8,9,13,.94);border:1px solid rgba(217,189,134,.26);border-radius:9px;
+    backdrop-filter:blur(14px);font-size:10px;line-height:2.15;letter-spacing:.06em;
+    color:rgba(233,225,208,.5);opacity:0;transform:translateY(-6px);pointer-events:none;transition:.3s}
+  .help.on{opacity:1;transform:none;pointer-events:auto}
+  /* 手势指引和「光影」面板在同一位置，指引打开时把光影收掉，别在下边缘露出一行字 */
+  body.help-open .panel{opacity:0;pointer-events:none}
+  .help b{color:var(--gold);font-weight:400;margin-right:6px}
+  .help .tip{margin-top:9px;padding-top:9px;border-top:1px solid rgba(217,189,134,.16);
+    font-size:9.5px;line-height:1.9;color:rgba(233,225,208,.34)}
+  .help h4{font-size:9px;letter-spacing:.28em;color:rgba(217,189,134,.6);font-weight:400;margin-bottom:9px}
+  .help .sep{margin:8px 0 3px;padding-top:7px;border-top:1px solid rgba(217,189,134,.18);
+    font-size:8.5px;letter-spacing:.2em;color:rgba(217,189,134,.62)}
+
+  .toast{position:fixed;left:50%;bottom:130px;transform:translate(-50%,10px);z-index:40;
+    padding:9px 18px;border-radius:999px;font-size:10.5px;letter-spacing:.1em;
+    color:#f0e2c2;background:rgba(10,11,16,.9);border:1px solid rgba(217,189,134,.35);
+    opacity:0;transition:.4s ease;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------------- 照片大图 ---------------- */
+  .viewer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 42%,rgba(20,24,36,.66),rgba(2,3,5,.93))}
+  .viewer.on{display:flex}
+  .vf-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .vf{position:relative;padding:15px;border-radius:2px;
+    background:linear-gradient(135deg,#fbf0cd 0%,#dcbc7d 18%,#f7e8bd 34%,#c9a45c 52%,#f9edc6 70%,#d3b070 86%,#f4e4b6 100%);
+    box-shadow:0 0 0 1px rgba(255,244,214,.9),0 0 0 4px rgba(158,118,56,.9),
+      0 0 0 5px rgba(247,231,187,.75),0 34px 90px rgba(0,0,0,.85),
+      0 0 130px rgba(255,196,110,.25)}
+  .viewer.on .vf{animation:vfIn .46s cubic-bezier(.2,.9,.3,1)}
+  @keyframes vfIn{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+
+  /* 照片舞台：宽高由脚本按图片比例算，切换时平滑过渡，双层交叉翻页 */
+  .vf-stage{position:relative;z-index:2;overflow:hidden;background:#0a0b0f;
+    box-shadow:0 0 0 6px #fdf8ea,0 0 0 7px rgba(140,104,48,.5),0 6px 22px rgba(0,0,0,.6);
+    transition:width .46s cubic-bezier(.22,.9,.28,1),height .46s cubic-bezier(.22,.9,.28,1)}
+  .vf-stage img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;
+    object-fit:contain;will-change:transform,opacity;backface-visibility:hidden}
+  #vfImg{z-index:2}
+  #vfGhost{z-index:1;display:none}
+  @keyframes vfOutL{from{opacity:1;transform:none}
+    to{opacity:0;transform:perspective(900px) translateX(-14%) rotateY(-9deg) scale(.94)}}
+  @keyframes vfOutR{from{opacity:1;transform:none}
+    to{opacity:0;transform:perspective(900px) translateX(14%) rotateY(9deg) scale(.94)}}
+  @keyframes vfInR{from{opacity:0;transform:perspective(900px) translateX(15%) rotateY(12deg) scale(1.05)}
+    to{opacity:1;transform:none}}
+  @keyframes vfInL{from{opacity:0;transform:perspective(900px) translateX(-15%) rotateY(-12deg) scale(1.05)}
+    to{opacity:1;transform:none}}
+  .vf-out-l{animation:vfOutL .46s cubic-bezier(.3,.72,.3,1) forwards}
+  .vf-out-r{animation:vfOutR .46s cubic-bezier(.3,.72,.3,1) forwards}
+  .vf-in-r{animation:vfInR .52s cubic-bezier(.22,.9,.28,1) both}
+  .vf-in-l{animation:vfInL .52s cubic-bezier(.22,.9,.28,1) both}
+  /* 翻页时一道暖光扫过相片 */
+  .vf-stage::after{content:'';position:absolute;inset:-10% -55%;z-index:3;pointer-events:none;opacity:0;
+    background:linear-gradient(104deg,transparent 40%,rgba(255,247,225,.5) 50%,transparent 61%)}
+  .vf-stage.sweep::after{animation:vfSweep .66s .04s ease-out}
+  @keyframes vfSweep{0%{opacity:.9;transform:translateX(-62%)}100%{opacity:0;transform:translateX(62%)}}
+  .vf-wrap.bump{animation:vfBump .52s cubic-bezier(.3,.9,.3,1)}
+  @keyframes vfBump{0%{transform:none}30%{transform:scale(1.016)}100%{transform:none}}
+  .vf::before{content:'';position:absolute;inset:5px;pointer-events:none;opacity:.34;z-index:1;
+    border:1px solid rgba(126,90,36,.55);
+    background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 1px,transparent 1px 5px)}
+  .vf-plate{position:absolute;z-index:3;left:50%;bottom:3px;transform:translateX(-50%);
+    padding:2px 14px;font-size:6.5px;letter-spacing:.34em;color:#3a2708;
+    background:linear-gradient(180deg,#f8eed4,#ddc186);border:1px solid rgba(120,86,34,.55)}
+  .vf-close{position:absolute;z-index:4;right:-15px;top:-15px;width:30px;height:30px;border-radius:50%;
+    border:1px solid rgba(120,180,120,.6);background:rgba(8,16,10,.92);color:#bfe0b8;
+    cursor:pointer;font-size:13px;line-height:1;transition:.25s}
+  .vf-close:hover{background:rgba(24,52,28,.95);color:#eaffdf}
+  .vf-orn{position:absolute;z-index:3;width:104px;height:104px;pointer-events:none;
+    background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+  .vf-orn.tl{left:-50px;top:-46px}
+  .vf-orn.tr{right:-50px;top:-46px;transform:scaleX(-1)}
+  .vf-nav{display:flex;align-items:center;gap:20px;font-size:10px;letter-spacing:.18em;
+    color:rgba(240,230,210,.62)}
+  .vf-nav button{background:none;border:0;color:rgba(240,230,210,.55);cursor:pointer;
+    font-family:inherit;font-size:10px;letter-spacing:.16em;padding:4px 2px;transition:.25s}
+  .vf-nav button:hover{color:#f4e3bb}
+  .vf-nav b{font-weight:400;color:rgba(217,189,134,.9);font-family:"SF Mono",Consolas,monospace}
+  .vf-tip{margin-top:2px;font-size:9.5px;letter-spacing:.14em;color:rgba(232,219,192,.62);
+    text-align:center}
+  body.viewing .hero,body.viewing .modes,body.viewing .panel,body.viewing .footnote,
+  body.viewing .cam-hint,body.viewing .thumbs{opacity:0;pointer-events:none}
+
+  /* ---------------- 本地服务提示 ---------------- */
+  .gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(3,5,9,.62);opacity:0;pointer-events:none;transition:.45s}
+  .gate.on{opacity:1;pointer-events:auto}
+  .gate-card{width:min(430px,88vw);padding:30px 32px 26px;text-align:center;
+    background:linear-gradient(180deg,#111219,#0a0b10);
+    border:1px solid rgba(217,189,134,.34);border-radius:14px;
+    box-shadow:0 30px 90px rgba(0,0,0,.85)}
+  .gate-ico{font-size:26px;margin-bottom:12px;opacity:.9}
+  .gate-card h3{font-size:14px;letter-spacing:.14em;color:#f3e6c8;font-weight:400;margin-bottom:12px}
+  .gate-card p{font-size:11px;line-height:2;letter-spacing:.06em;color:rgba(233,225,208,.56)}
+  .gate-card b{color:var(--gold);font-weight:400}
+  .gate-row{display:flex;gap:9px;margin-top:20px;justify-content:center;flex-wrap:wrap}
+
+  .ui-hidden .hero,.ui-hidden .modes,.ui-hidden .footnote,.ui-hidden .panel,
+  .ui-hidden .hud,.ui-hidden .scene-row,.ui-hidden .brand,.ui-hidden .cam-hint{opacity:0;pointer-events:none}
+  .hero,.modes,.footnote,.panel,.hud,.scene-row,.brand{transition:opacity .5s}
+
+  @media (max-width:860px){
+    .hero{top:15vh;left:7vw;width:74vw}
+    .hero h1{font-size:22px;line-height:1.7}
+    .footnote,.panel,.cam-hint,.scene-row{display:none}
+    .top-right{gap:0}
+    .cam{width:126px;height:84px;right:12px;bottom:12px}
+    .modes{bottom:16px;width:96vw}
+    .mode{padding:7px 11px;font-size:9.5px}
+    .modes-sub{font-size:9.5px;margin-bottom:11px}
+    .topbar{padding:14px 16px}
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">✦</span>
+    <div>
+      <div class="brand-name">拾光圣诞</div>
+      <div class="brand-sub">A LITTLE CHRISTMAS MAGIC</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="hud">
+      <span>FPS <b id="hudFps">--</b></span>
+      <span>GPU <b id="hudGpu">--</b></span>
+      <span>延迟 <b id="hudLat">--</b></span>
+      <span>粒子 <b id="hudDust">--</b></span>
+    </div>
+    <div class="scene-row">
+      <button class="scene on">默认场景</button>
+      <button class="scene" id="btnPhone">手机模式</button>
+      <button class="scene" id="btnFull">全屏模式</button>
+      <button class="tbtn gold" id="btnCamera">启动手势</button>
+      <button class="tbtn" id="btnHelp">手势指引</button>
+      <button class="tbtn" id="btnReset">重置</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="eyebrow">CHRISTMAS IN YOUR HANDS</div>
+  <h1>把回忆，<br>藏进一树星光。</h1>
+  <p class="desc">张开双手，让星光散开；<br>比个 👌 或点照片球，就能放大看。</p>
+  <button class="cta" id="addPhoto"><span>＋</span> 放入我的照片</button>
+  <p class="meta" id="meta">还没有照片 · 可一次选择多张</p>
+  <div class="thumbs" id="thumbs"></div>
+</section>
+
+<div class="footnote">MEMORIES OF LIGHT &amp; LITTLE SURPRISES</div>
+
+<div class="modes">
+  <div class="modes-cap">THE CHRISTMAS TREE</div>
+  <div class="modes-sub">让美好，慢慢降落</div>
+  <div class="mode-row">
+    <button class="mode active" data-mode="tree"><i>✦</i>星光树</button>
+    <button class="mode" data-mode="scatter"><i>✧</i>散落星光</button>
+    <button class="mode" data-mode="bloom"><i>✳</i>星芒绽放</button>
+    <button class="mode" data-mode="wreath"><i>❋</i>圣诞花环</button>
+    <button class="mode" data-mode="heart"><i>♡</i>星光爱心</button>
+  </div>
+</div>
+
+<aside class="panel" id="panel">
+  <div class="panel-tabs"><b>光影</b><em>实时</em></div>
+  <div class="row"><label>泛光强度 <b id="vGlow">100%</b></label>
+    <input type="range" id="sGlow" min="30" max="160" value="100"></div>
+  <div class="row"><label>照片数量 <b id="vPhotos">18</b></label>
+    <input type="range" id="sPhotos" min="0" max="18" value="18"></div>
+  <div class="row"><label>灯串密度 <b id="vGarland">100%</b></label>
+    <input type="range" id="sGarland" min="0" max="100" value="100"></div>
+  <div class="row"><label>星尘密度 <b id="vDust">100%</b></label>
+    <input type="range" id="sDust" min="25" max="100" value="100"></div>
+  <div class="row"><label>粒子大小 <b id="vSize">100%</b></label>
+    <input type="range" id="sSize" min="50" max="190" value="100"></div>
+  <div class="row" style="margin-bottom:0"><label>旋转速度 <b id="vSpin">100%</b></label>
+    <input type="range" id="sSpin" min="0" max="220" value="100"></div>
+  <div class="switches">
+    <div class="sw on" id="swStar"><i></i>树顶星芒</div>
+    <div class="sw on" id="swFrame"><i></i>照片相框</div>
+    <div class="sw on" id="swSnow"><i></i>漂浮星尘</div>
+    <div class="sw" id="swUi"><i></i>隐藏界面</div>
+  </div>
+  <div class="panel-foot">手势输入 · 摄像头本地识别，不上传</div>
+</aside>
+
+<div class="help" id="gestureHelp">
+  <h4>手势指引</h4>
+  <div><b>✊ 握拳</b>星光聚成圣诞树</div>
+  <div><b>🖐 张开</b>回忆散落成星海</div>
+  <div><b>✋ 比4</b>星光排成一颗心</div>
+  <div><b>✌️ 比耶</b>星芒绽放</div>
+  <div><b>🖖 比3</b>编一只圣诞花环</div>
+  <div><b>☝️ 食指</b>左右转动树身</div>
+  <div><b>🙌 双手拉开</b>把星光放大（左右拉开也算）</div>
+  <div><b>👌 捏合</b>打开照片相框</div>
+  <div class="sep">相框里 · 看照片</div>
+  <div><b>👌 捏合</b>翻到下一张</div>
+  <div><b>👍 竖拇指</b>关闭相框</div>
+  <p class="tip">手离镜头 40~80cm，稳住约半秒才生效。<br>「比4」是四指并拢、拇指收进掌心。<br>两只手一起出现时只认双手放大，不认单手手势。<br>手左右移动，星光会跟着飘。<br>相框里也可用 ← → 翻页、✕ 或 ESC 关闭。</p>
+</div>
+
+<div class="cam-hint" id="camHint">拖拽转动 · 滚轮缩放</div>
+
+<div class="cam off" id="camBox">
+  <video id="webcam" playsinline muted autoplay></video>
+  <canvas id="debug" width="492" height="316"></canvas>
+  <div class="cam-tag" id="camState">手势待启用</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="viewer" id="viewer">
+  <div class="vf-wrap">
+    <div class="vf">
+      <div class="vf-orn tl"></div>
+      <div class="vf-orn tr"></div>
+      <div class="vf-stage" id="vfStage">
+        <img id="vfGhost" alt="" aria-hidden="true">
+        <img id="vfImg" alt="">
+      </div>
+      <div class="vf-plate">MERRY CHRISTMAS</div>
+      <button class="vf-close" id="vfClose" title="关闭">✕</button>
+    </div>
+    <div class="vf-nav">
+      <button id="vfPrev">← 上一张</button>
+      <b id="vfIdx">1 / 1</b>
+      <button id="vfNext">下一张 →</button>
+    </div>
+    <div class="vf-tip">👌 下一张 · ← → 翻页 · 👍 或 ESC 关闭</div>
+  </div>
+</div>
+
+<div class="gate" id="notice">
+  <div class="gate-card">
+    <div class="gate-ico">✋</div>
+    <h3>手势需要换个方式打开</h3>
+    <p>你现在双击的是网页文件（<b>file://</b>）。浏览器出于安全考虑，<b>禁止网页读取本机文件</b>，
+       而手势模型有 30MB，必须从磁盘读。<br>
+       请关掉这个页面，双击文件夹里的 <b>start.bat</b> —— 它会用放行权限的方式打开同一个页面。<br>
+       其他功能（圣诞树、照片、花环）不受影响，可以正常看。</p>
+    <div class="gate-row">
+      <button class="tbtn gold" id="noticeGo">我已用 start.bat 打开</button>
+      <button class="tbtn" id="noticeClose">先看效果</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+<!--APP_BUNDLE-->
+</body>
+</html>

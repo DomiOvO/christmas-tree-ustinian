@@ -26880,6 +26880,32 @@ void main(){
     camera.position.z = 40;
     toast("\u5DF2\u590D\u4F4D");
   });
+  var bgm = document.getElementById("bgm");
+  var btnMusic = document.getElementById("btnMusic");
+  var musicOn = false;
+  if (bgm && btnMusic) {
+    bgm.volume = 0.8;
+    btnMusic.addEventListener("click", async () => {
+      if (!musicOn) {
+        try {
+          await bgm.play();
+          musicOn = true;
+          btnMusic.classList.add("gold");
+          btnMusic.textContent = "\u266A \u914D\u4E50 \xB7 \u5F00";
+          toast("\u914D\u4E50\u5DF2\u5F00\u542F \xB7 Last Christmas");
+        } catch (err) {
+          toast("\u914D\u4E50\u64AD\u653E\u5931\u8D25\uFF0C\u8BF7\u518D\u70B9\u4E00\u6B21");
+        }
+      } else {
+        bgm.pause();
+        musicOn = false;
+        btnMusic.classList.remove("gold");
+        btnMusic.textContent = "\u266A \u914D\u4E50";
+        toast("\u914D\u4E50\u5DF2\u5173\u95ED");
+      }
+    });
+    bgm.addEventListener("error", () => toast("\u914D\u4E50\u52A0\u8F7D\u5931\u8D25"));
+  }
   {
     const el = document.getElementById("hudDust");
     if (el) el.textContent = (N_DUST + N_LIGHT + N_GARLAND).toLocaleString("en-US");

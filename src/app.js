@@ -2298,6 +2298,35 @@ document.getElementById('btnReset').addEventListener('click', () => {
   toast('已复位');
 });
 
+/* 配乐：用户提供的 Last Christmas 音频，循环播放。浏览器不允许声音自动播放，
+   所以只在点开关时开始；暂停后可再点恢复。 */
+const bgm = document.getElementById('bgm');
+const btnMusic = document.getElementById('btnMusic');
+let musicOn = false;
+if (bgm && btnMusic) {
+  bgm.volume = 0.8;
+  btnMusic.addEventListener('click', async () => {
+    if (!musicOn) {
+      try {
+        await bgm.play();
+        musicOn = true;
+        btnMusic.classList.add('gold');
+        btnMusic.textContent = '♪ 配乐 · 开';
+        toast('配乐已开启 · Last Christmas');
+      } catch (err) {
+        toast('配乐播放失败，请再点一次');
+      }
+    } else {
+      bgm.pause();
+      musicOn = false;
+      btnMusic.classList.remove('gold');
+      btnMusic.textContent = '♪ 配乐';
+      toast('配乐已关闭');
+    }
+  });
+  bgm.addEventListener('error', () => toast('配乐加载失败'));
+}
+
 /* HUD 粒子数 */
 {
   const el = document.getElementById('hudDust');

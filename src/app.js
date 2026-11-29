@@ -2801,6 +2801,21 @@ dom.camBox.addEventListener('click', () => {
   }
 });
 
+/* 隐藏摄像头画面：只藏右下角预览小窗，摄像头和手势识别继续运行；
+   点右下角冒出来的「显示摄像头」小按钮恢复。× 要 stopPropagation，
+   不然会同时触发小窗的暂停/恢复。 */
+const btnCamHide = document.getElementById('btnCamHide');
+const btnCamShow = document.getElementById('btnCamShow');
+if (btnCamHide && btnCamShow) {
+  btnCamHide.addEventListener('click', e => {
+    e.stopPropagation();
+    document.body.classList.add('cam-hidden');
+  });
+  btnCamShow.addEventListener('click', () => {
+    document.body.classList.remove('cam-hidden');
+  });
+}
+
 /* ---------------------------- 渲染循环 ---------------------------- */
 const clock = new THREE.Clock();
 let fpsAcc = 0, fpsCount = 0, fpsTimer = 0;

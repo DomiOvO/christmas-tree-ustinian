@@ -121,6 +121,17 @@
   .cam-tag{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:8.5px;
     letter-spacing:.1em;color:rgba(233,225,208,.62);background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
   .cam.off video,.cam.off canvas{opacity:0}
+  .cam-close{position:absolute;top:6px;right:6px;z-index:5;width:22px;height:22px;border-radius:50%;
+    border:1px solid rgba(217,189,134,.5);background:rgba(0,0,0,.55);color:#f0e2c2;
+    font-size:13px;line-height:1;cursor:pointer;font-family:inherit}
+  .cam-close:hover{background:rgba(0,0,0,.8);border-color:rgba(217,189,134,.85)}
+  .cam-show{position:fixed;right:24px;bottom:24px;z-index:19;display:none;
+    padding:7px 13px;border-radius:999px;font-size:10px;letter-spacing:.12em;
+    color:rgba(233,225,208,.75);background:rgba(10,11,16,.85);
+    border:1px solid rgba(217,189,134,.4);cursor:pointer;font-family:inherit}
+  .cam-show:hover{color:#f2e6cc;border-color:rgba(217,189,134,.7)}
+  body.cam-hidden .cam{display:none}
+  body.cam-hidden .cam-show{display:block}
   .cam-hint{position:fixed;right:26px;bottom:188px;z-index:19;font-size:8px;letter-spacing:.12em;
     color:rgba(233,225,208,.24);text-align:right}
 
@@ -234,6 +245,7 @@
     .footnote,.panel,.cam-hint,.scene-row{display:none}
     .top-right{gap:0}
     .cam{width:126px;height:84px;right:12px;bottom:12px}
+    .cam-show{right:12px;bottom:12px}
     .modes{bottom:16px;width:96vw}
     .mode{padding:7px 11px;font-size:9.5px}
     .modes-sub{font-size:9.5px;margin-bottom:11px}
@@ -339,7 +351,9 @@
   <video id="webcam" playsinline muted autoplay></video>
   <canvas id="debug" width="492" height="316"></canvas>
   <div class="cam-tag" id="camState">手势待启用</div>
+  <button class="cam-close" id="btnCamHide" title="隐藏摄像头画面">×</button>
 </div>
+<button class="cam-show" id="btnCamShow">📷 显示摄像头</button>
 
 <div class="toast" id="toast"></div>
 
@@ -27733,6 +27747,17 @@ void main(){
       toast("\u624B\u52BF\u5DF2\u6062\u590D", 1200);
     }
   });
+  var btnCamHide = document.getElementById("btnCamHide");
+  var btnCamShow = document.getElementById("btnCamShow");
+  if (btnCamHide && btnCamShow) {
+    btnCamHide.addEventListener("click", (e2) => {
+      e2.stopPropagation();
+      document.body.classList.add("cam-hidden");
+    });
+    btnCamShow.addEventListener("click", () => {
+      document.body.classList.remove("cam-hidden");
+    });
+  }
   var clock = new Clock();
   var fpsAcc = 0;
   var fpsCount = 0;

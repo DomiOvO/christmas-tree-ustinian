@@ -27347,6 +27347,17 @@ void main(){
       toast("\u624B\u52BF\u5DF2\u6062\u590D", 1200);
     }
   });
+  var btnCamHide = document.getElementById("btnCamHide");
+  var btnCamShow = document.getElementById("btnCamShow");
+  if (btnCamHide && btnCamShow) {
+    btnCamHide.addEventListener("click", (e2) => {
+      e2.stopPropagation();
+      document.body.classList.add("cam-hidden");
+    });
+    btnCamShow.addEventListener("click", () => {
+      document.body.classList.remove("cam-hidden");
+    });
+  }
   var clock = new Clock();
   var fpsAcc = 0;
   var fpsCount = 0;
